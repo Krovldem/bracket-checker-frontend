@@ -3,7 +3,7 @@ import CodeEditor from './components/CodeEditor';
 import ControlPanel from './components/ControlPanel';
 import ResultPanel from './components/ResultPanel';
 import { bracketAPI } from './services/api';
-import './App.css';
+import './styles/index.css';
 
 function App() {
     const [code, setCode] = useState('');
@@ -32,7 +32,6 @@ function App() {
             const data = await bracketAPI.checkCode(code);
             setResult(data);
 
-            // Если есть ошибки, скроллим к результатам
             if (data && !data.success && data.errors.length > 0) {
                 setTimeout(() => {
                     const resultPanel = document.querySelector('.result-panel');
@@ -58,13 +57,18 @@ function App() {
         setResult(null);
     };
 
+    const handleCodeChange = (newCode) => {
+        setCode(newCode);
+        if (result) {
+            setResult(null);
+        }
+    };
+
     const handleErrorClick = (line, position, message) => {
         console.log(`Navigating to error: line ${line}, position ${position} - ${message}`);
 
         if (editorRef.current) {
             editorRef.current.scrollToError(line, position);
-
-            // Добавляем временную подсветку редактора
             const editorContainer = editorRef.current.getEditorElement();
             if (editorContainer) {
                 editorContainer.style.animation = 'highlightEditor 2s ease';
@@ -93,7 +97,7 @@ function App() {
                 <CodeEditor
                     ref={editorRef}
                     code={code}
-                    onCodeChange={setCode}
+                    onCodeChange={handleCodeChange}
                     errors={result && !result.success ? result.errors : []}
                 />
 
