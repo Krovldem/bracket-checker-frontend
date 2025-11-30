@@ -1,77 +1,169 @@
-import React from 'react';
+// components/CodeEditor/ErrorHighlighter.js
+import React, { forwardRef, useMemo } from 'react';
 
-export const getErrorSpans = (line, lineErrors) => {
-    const chars = line.split('');
-    const errorSpans = [];
-    let i = 0;
+const ErrorHighlighter = forwardRef(({ code, errors, isFocused }, ref) => {
+    const lines = code.split('\n');
 
-    while (i < chars.length) {
-        const position = i + 1;
-        const error = lineErrors.find(err => err.position === position);
+    // Группируем ошибки по строкам
+    const errorsByLine = useMemo(() => {
+        const grouped = {};
+        errors.forEach(error => {
+            if (error && error.line) {
+                const line = error.line;
+                if (!grouped[line]) grouped[line] = [];
+                grouped[line].push(error);
+            }
+        });
+        return grouped;
+    }, [errors]);
 
-        if (error && error.message.includes('special comment')) {
-            if (chars[i] === '(' && i + 1 < chars.length && chars[i + 1] === '*') {
-                errorSpans.push(
-                    <span
-                        key={i}
-                        className="error-char special-comment-pair"
-                        data-tooltip={error.message}
-                        data-chars="(*"
-                    >
-                        (*
-                    </span>
-                );
-                i += 2;
-                continue;
-            }
-            else if (chars[i] === '*' && i + 1 < chars.length && chars[i + 1] === ')') {
-                errorSpans.push(
-                    <span
-                        key={i}
-                        className="error-char special-comment-pair"
-                        data-tooltip={error.message}
-                        data-chars="*)"
-                    >
-                        *)
-                    </span>
-                );
-                i += 2;
-                continue;
-            }
-            else {
-                errorSpans.push(
-                    <span
-                        key={i}
-                        className="error-char"
-                        data-tooltip={error.message}
-                    >
-                        {chars[i]}
-                    </span>
-                );
-                i += 1;
-            }
+    // Определяем стиль ошибки
+    const getErrorStyle = (error) => {
+        if (!error) return 'error-char';
+
+        const message = error.message?.toLowerCase() || '';
+        const type = error.type?.toLowerCase() || '';
+
+        if (type.includes('special_comment') || message.includes('special comment')) {
+            return 'error-char special-comment';
         }
-        else if (error) {
-            errorSpans.push(
-                <span
-                    key={i}
-                    className="error-char"
-                    data-tooltip={error.message}
-                >
-                    {chars[i]}
-                </span>
+        if (type.includes('structure')) {
+            return 'error-char structure';
+        }
+        if (message.includes('curly') || message.includes('{') || message.includes('}')) {
+            return 'error-char curly';
+        }
+        if (message.includes('square') || message.includes('[') || message.includes(']')) {
+            return 'error-char square';
+        }
+        if (message.includes('parenthesis') || message.includes('(') || message.includes(')')) {
+            return 'error-char parenthesis';
+        }
+
+        return 'error-char default';
+    };
+
+    // Проверяем, нужно ли рендерить как пару символов
+    const shouldRenderAsPair = (line, index, error) => {
+        const message = error.message?.toLowerCase() || '';
+        if (message.includes('special comment') || message.includes('(*') || message.includes('*)')) {
+            return (line[index] === '(' && index + 1 < line.length && line[index + 1] === '*') ||
+                (line[index] === '*' && index + 1 < line.length && line[index + 1] === ')');
+        }
+        return false;
+    };
+
+    // Получаем парные символы
+    const getPairCharacters = (line, index) => {
+        if (line[index] === '(' && index + 1 < line.length && line[index + 1] === '*') {
+            return '(*';
+        }
+        if (line[index] === '*' && index + 1 < line.length && line[index + 1] === ')') {
+            return '*)';
+        }
+        return line[index];
+    };
+
+    // Функция для рендеринга строки с ошибками
+    const renderLine = (line, lineIndex) => {
+        const lineNumber = lineIndex + 1;
+        const lineErrors = errorsByLine[lineNumber] || [];
+
+        if (lineErrors.length === 0) {
+            return (
+                <div key={lineIndex} className="error-line">
+                    {line.split('').map((char, charIndex) => (
+                        <span key={charIndex} className="char-normal">
+                            {char}
+                        </span>
+                    ))}
+                    {line === '' && <span className="char-normal">&nbsp;</span>}
+                </div>
             );
-            i += 1;
         }
-        else {
-            errorSpans.push(
-                <span key={i}>
-                    {chars[i]}
-                </span>
-            );
-            i += 1;
+
+        const chars = [];
+        let i = 0;
+
+        while (i < line.length) {
+            const position = i + 1;
+            const error = lineErrors.find(err => err.position === position);
+
+            if (error) {
+                const errorStyle = getErrorStyle(error);
+
+                // Обработка парных символов
+                if (shouldRenderAsPair(line, i, error)) {
+                    const pairChars = getPairCharacters(line, i);
+                    chars.push(
+                        <span
+                            key={i}
+                            className={`${errorStyle} pair`}
+                            data-tooltip={error.message}
+                            title={error.message}
+                        >
+                            {pairChars}
+                        </span>
+                    );
+                    i += pairChars.length;
+                } else {
+                    // Одиночный символ с ошибкой
+                    chars.push(
+                        <span
+                            key={i}
+                            className={errorStyle}
+                            data-tooltip={error.message}
+                            title={error.message}
+                        >
+                            {line[i]}
+                        </span>
+                    );
+                    i++;
+                }
+            } else {
+                // Обычный символ без ошибки
+                chars.push(
+                    <span key={i} className="char-normal">
+                        {line[i]}
+                    </span>
+                );
+                i++;
+            }
         }
+
+        return (
+            <div key={lineIndex} className="error-line">
+                {chars}
+                {line === '' && <span className="char-normal">&nbsp;</span>}
+            </div>
+        );
+    };
+
+    if (!errors || errors.length === 0) {
+        return (
+            <div ref={ref} className="error-highlighter">
+                {lines.map((line, index) => (
+                    <div key={index} className="error-line">
+                        {line.split('').map((char, charIndex) => (
+                            <span key={charIndex} className="char-normal">
+                                {char}
+                            </span>
+                        ))}
+                        {line === '' && <span className="char-normal">&nbsp;</span>}
+                    </div>
+                ))}
+            </div>
+        );
     }
 
-    return errorSpans;
-};
+    return (
+        <div
+            ref={ref}
+            className={`error-highlighter ${isFocused ? 'focused' : ''}`}
+        >
+            {lines.map((line, index) => renderLine(line, index))}
+        </div>
+    );
+});
+
+export default ErrorHighlighter;

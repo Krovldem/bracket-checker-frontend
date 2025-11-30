@@ -1,35 +1,80 @@
+// components/ResultPanel/ResultPanel.jsx
 import React from 'react';
 import ErrorList from './ErrorList';
 
-const ResultPanel = ({ result, onErrorClick }) => {
+const ResultPanel = ({ result, onErrorClick, onDownloadResults, analysisType }) => {
     if (!result) return null;
 
+    // ЗАЩИТА ОТ UNDEFINED - гарантируем правильный формат
+    const safeResult = {
+        success: Boolean(result.success),
+        analysisType: result.analysisType || analysisType || 'unknown',
+        errors: Array.isArray(result.errors) ? result.errors : []
+    };
+
+    const getSuccessMessage = () => {
+        if (analysisType === 'brackets') {
+            return 'All brackets are properly balanced!';
+        } else {
+            return 'All Pascal structures are properly balanced!';
+        }
+    };
+
+    const getDetailsMessage = () => {
+        if (analysisType === 'brackets') {
+            return 'Your code has correct bracket structure!';
+        } else {
+            return 'Your Pascal code has correct structural syntax!';
+        }
+    };
+
+    const handleDownload = () => {
+        onDownloadResults(safeResult);
+    };
+
     return (
-        <div className={`result-panel ${result.success ? 'success' : 'error'}`}>
+        <div className={`result-panel ${safeResult.success ? 'success' : 'error'}`}>
             <div className="result-header">
                 <h3>
-                    {result.success ? (
+                    {safeResult.success ? (
                         <>
                             <i className="fas fa-check-circle"></i>
-                            All brackets are properly balanced!
+                            {getSuccessMessage()}
                         </>
                     ) : (
                         <>
                             <i className="fas fa-exclamation-triangle"></i>
-                            Found bracket errors:
+                            Found {safeResult.analysisType === 'brackets' ? 'bracket' : 'structural'} errors: {safeResult.errors.length}
                         </>
                     )}
                 </h3>
-                {result.success && (
+
+                <button
+                    onClick={handleDownload}
+                    className="btn-download"
+                    disabled={!safeResult}
+                >
+                    <i className="fas fa-download"></i>
+                    Download Report
+                </button>
+
+                {safeResult.success && (
                     <div className="success-details">
                         <i className="fas fa-thumbs-up"></i>
-                        Your code has correct bracket structure!
+                        {getDetailsMessage()}
                     </div>
                 )}
             </div>
 
-            {!result.success && result.errors && result.errors.length > 0 && (
-                <ErrorList errors={result.errors} onErrorClick={onErrorClick} />
+            {!safeResult.success && safeResult.errors.length > 0 && (
+                <ErrorList errors={safeResult.errors} onErrorClick={onErrorClick} />
+            )}
+
+            {!safeResult.success && safeResult.errors.length === 0 && (
+                <div className="no-errors-message">
+                    <i className="fas fa-info-circle"></i>
+                    No specific errors found, but analysis failed. Check your code syntax.
+                </div>
             )}
         </div>
     );

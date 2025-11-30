@@ -1,1 +1,1 @@
-export { getErrorSpans } from './errorHighlighter';
+export { getErrorSpans } from './errorHighlighter.js';
