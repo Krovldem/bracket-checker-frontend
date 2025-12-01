@@ -1,31 +1,20 @@
-// components/ResultPanel/ResultPanel.jsx
 import React from 'react';
 import ErrorList from './ErrorList';
 
-const ResultPanel = ({ result, onErrorClick, onDownloadResults, analysisType }) => {
+const ResultPanel = ({result, onErrorClick, onDownloadResults}) => {
     if (!result) return null;
 
-    // ЗАЩИТА ОТ UNDEFINED - гарантируем правильный формат
     const safeResult = {
         success: Boolean(result.success),
-        analysisType: result.analysisType || analysisType || 'unknown',
         errors: Array.isArray(result.errors) ? result.errors : []
     };
 
     const getSuccessMessage = () => {
-        if (analysisType === 'brackets') {
-            return 'All brackets are properly balanced!';
-        } else {
-            return 'All Pascal structures are properly balanced!';
-        }
+        return 'Code is excellent!';
     };
 
     const getDetailsMessage = () => {
-        if (analysisType === 'brackets') {
-            return 'Your code has correct bracket structure!';
-        } else {
-            return 'Your Pascal code has correct structural syntax!';
-        }
+        return 'Your code has correct structural syntax!';
     };
 
     const handleDownload = () => {
@@ -44,7 +33,7 @@ const ResultPanel = ({ result, onErrorClick, onDownloadResults, analysisType }) 
                     ) : (
                         <>
                             <i className="fas fa-exclamation-triangle"></i>
-                            Found {safeResult.analysisType === 'brackets' ? 'bracket' : 'structural'} errors: {safeResult.errors.length}
+                            Found errors: {safeResult.errors.length}
                         </>
                     )}
                 </h3>
@@ -67,7 +56,7 @@ const ResultPanel = ({ result, onErrorClick, onDownloadResults, analysisType }) 
             </div>
 
             {!safeResult.success && safeResult.errors.length > 0 && (
-                <ErrorList errors={safeResult.errors} onErrorClick={onErrorClick} />
+                <ErrorList errors={safeResult.errors} onErrorClick={onErrorClick}/>
             )}
 
             {!safeResult.success && safeResult.errors.length === 0 && (
