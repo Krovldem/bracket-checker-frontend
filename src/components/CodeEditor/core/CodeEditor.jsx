@@ -1,20 +1,16 @@
 import React, {forwardRef, useEffect, useImperativeHandle, useRef, useState, useCallback} from 'react';
 import {useAutoComplete, useSearch} from '../../../hooks';
-
-// Импорты из ui папки
 import EditorHeader from '../ui/EditorHeader';
 import SearchPanel from '../ui/SearchPanel';
 import StatusBar from '../../UI/status/StatusBar';
 import {examples} from "../../../assets/examples.js";
 import EditorContent from './EditorContent';
-
-// Менеджеры
 import CursorManager from '../managers/CursorManager';
 import ScrollManager from '../managers/ScrollManager';
 import KeyboardManager from '../managers/KeyboardManager';
 
 const CodeEditor = forwardRef(
-    ({code, onCodeChange, errors = []}, ref) => {
+    ({code, onCodeChange, errors = [], currentFile = null, onExportForAnalysis, onSaveCode, onFileLoad, onSaveResults, analysisResults}, ref) => {
         const editorContainerRef = useRef(null);
         const textareaRef = useRef(null);
         const editorContentRef = useRef(null);
@@ -34,9 +30,7 @@ const CodeEditor = forwardRef(
         const scrollManagerRef = useRef(null);
         const keyboardManagerRef = useRef(null);
 
-        // Инициализация менеджеров
         useEffect(() => {
-            // Создаем менеджеры
             cursorManagerRef.current = new CursorManager({
                 textareaRef,
                 textContainerRef,
@@ -46,7 +40,6 @@ const CodeEditor = forwardRef(
             scrollManagerRef.current = new ScrollManager();
             keyboardManagerRef.current = new KeyboardManager(textareaRef, handleCodeChange);
 
-            // Инициализируем
             cursorManagerRef.current.init();
             scrollManagerRef.current.init();
             keyboardManagerRef.current.init();
@@ -58,13 +51,11 @@ const CodeEditor = forwardRef(
             };
         }, []);
 
-        // Обработчик изменения кода
         const handleCodeChange = useCallback((e) => {
             const newCode = e.target.value;
             onCodeChange(newCode);
         }, [onCodeChange]);
 
-        // Фокусировка и блюр
         const handleTextareaFocus = useCallback(() => {
             setIsFocused(true);
             cursorManagerRef.current?.setFocus(true);
@@ -75,7 +66,6 @@ const CodeEditor = forwardRef(
             cursorManagerRef.current?.setFocus(false);
         }, []);
 
-        // Загрузка примера
         const handleLoadExample = useCallback(() => {
             const example = examples.pascal;
             onCodeChange(example);
@@ -89,18 +79,28 @@ const CodeEditor = forwardRef(
             }, 150);
         }, [onCodeChange]);
 
-        // Переключение поиска
         const handleSearchToggle = useCallback(() => {
             setShowSearch(prev => !prev);
-        }, []);
+        }, [setShowSearch]);
 
-        // Клик по предложению
         const handleSuggestionClick = useCallback((suggestion) => {
             insertSuggestion(suggestion);
             setTimeout(() => {
                 textareaRef.current?.focus();
             }, 50);
         }, [insertSuggestion]);
+
+        const handleFileLoad = useCallback((content, filename) => {
+            if (onFileLoad) {
+                onFileLoad(content, filename);
+            }
+        }, [onFileLoad]);
+
+        const handleSaveAnalysis = useCallback(() => {
+            if (onSaveResults && analysisResults) {
+                onSaveResults(analysisResults);
+            }
+        }, [onSaveResults, analysisResults]);
 
         useImperativeHandle(ref, () => ({
             focus: () => {
@@ -165,6 +165,13 @@ const CodeEditor = forwardRef(
                 <EditorHeader
                     onSearchToggle={handleSearchToggle}
                     onLoadExample={handleLoadExample}
+                    onFileLoad={handleFileLoad}
+                    onSaveResults={handleSaveAnalysis}
+                    onSaveCode={onSaveCode}
+                    onExportForAnalysis={onExportForAnalysis}
+                    currentFile={currentFile}
+                    analysisResults={analysisResults}
+                    code={code}
                 />
 
                 <SearchPanel
