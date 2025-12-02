@@ -1,1 +1,1 @@
-export { default } from './CodeEditor.jsx';
+export { default } from './core';

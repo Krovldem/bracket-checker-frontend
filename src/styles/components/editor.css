@@ -139,13 +139,37 @@
     height: auto;
     backdrop-filter: blur(10px);
     flex-shrink: 0;
-    overflow: hidden;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    pointer-events: auto !important;
+    scroll-behavior: auto;
+}
+
+/* Скрываем стандартный скроллбар lineNumbers */
+.line-numbers::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+.line-numbers::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.line-numbers::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 3px;
+}
+
+.line-numbers::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.25);
 }
 
 .line-number {
     height: 1.6em;
     line-height: 1.6em;
+    min-height: 1.6em;
     transition: color 0.2s ease;
+    box-sizing: border-box;
 }
 
 .line-number:hover {
@@ -158,31 +182,9 @@
     background: rgba(99, 102, 241, 0.1);
 }
 
-/* Основное текстовое поле */
+/* Основное текстовое поле - СКРЫВАЕМ, так как используем новую структуру */
 .code-input {
-    flex: 1;
-    border: none;
-    outline: none;
-    padding: 20px;
-    font-family: inherit;
-    font-size: 14px;
-    line-height: 1.6;
-    resize: none;
-    tab-size: 4;
-    white-space: pre;
-    overflow-wrap: normal;
-    overflow: auto;
-    caret-color: var(--primary-color);
-    height: auto;
-    min-height: min-content;
-    color: #ffffff !important;
-    background: transparent;
-    position: relative;
-    z-index: 2;
-}
-
-.code-input:focus {
-    background: rgba(15, 23, 42, 0.8);
+    display: none;
 }
 
 .code-input::placeholder {
@@ -190,52 +192,141 @@
     font-style: italic;
 }
 
-/* Наложение с ошибками */
+/* Наложение с ошибками - СТАРЫЙ СТИЛЬ, УДАЛЯЕМ ИЛИ КОММЕНТИРУЕМ */
 .error-overlay {
-    position: absolute;
-    top: 0;
-    left: 70px;
-    right: 0;
-    bottom: 0;
-    pointer-events: none;
+    display: none;
+}
+
+/* =============== НОВЫЕ СТИЛИ ДЛЯ КУРСОРА ВНУТРИ ТЕКСТА =============== */
+
+/* Контейнер редактора */
+.editor-content-wrapper {
+    position: relative;
+    flex: 1;
     padding: 20px;
-    font-family: inherit;
+    overflow: auto !important;
+    background: var(--code-bg);
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
     font-size: 14px;
     line-height: 1.6;
     white-space: pre;
-    overflow: visible;
-    z-index: 1;
+    scroll-behavior: auto;
+}
+
+/* Контейнер для текста с ошибками */
+.text-container {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    right: 20px;
+    bottom: 20px;
+    white-space: pre;
+    pointer-events: auto;
+    z-index: 5;
+    cursor: text;
+    overflow: visible !important;
+}
+
+.text-container,
+.error-highlighter,
+.code-line {
+    overflow: visible !important;
+}
+
+/* Компонент для отображения ошибок */
+.error-highlighter {
+    position: relative;
+    z-index: 5;
+    pointer-events: none;
+    white-space: pre;
     height: auto;
     min-height: 100%;
+    color: transparent !important;
 }
 
-.error-line {
+.code-line {
+    position: relative;
+    min-height: 1.6em;
+    white-space: pre;
+    display: block;
+}
+
+/* Символы текста - КРИТИЧНО ДЛЯ ПОЗИЦИОНИРОВАНИЯ КУРСОРА */
+.char-normal,
+.error-char {
+    display: inline-block;
+    position: relative;
+    min-width: 8.4px;
     height: 1.6em;
     line-height: 1.6em;
+    vertical-align: top;
     white-space: pre;
-    min-height: 1.6em;
-    display: block;
-    position: relative;
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 14px;
+    color: var(--code-text);
+    pointer-events: none;
 }
 
-/* Стили для ошибок - ТОЧНОЕ ПОЗИЦИОНИРОВАНИЕ */
+.char-normal {
+    color: var(--code-text);
+}
+
 .error-char {
     color: #ffffff !important;
     font-weight: 600;
-    text-decoration: none;
-    position: absolute;
-    display: inline-block;
+}
+
+/* Прозрачный textarea для редактирования */
+.code-input-overlay {
+    position: absolute !important;
+    top: 20px !important;
+    left: 20px !important;
+    width: calc(100% - 40px) !important;
+    height: calc(100% - 40px) !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    outline: none !important;
     background: transparent !important;
-    z-index: 10;
-    padding: 0;
-    margin: 0;
+    color: transparent !important;
+    caret-color: transparent !important;
+    resize: none !important;
+    overflow: auto !important;
+    font-family: 'JetBrains Mono', 'Fira Code', monospace !important;
+    font-size: 14px !important;
+    line-height: 1.6 !important;
+    tab-size: 4 !important;
+    white-space: pre !important;
+    z-index: 1 !important;
+    opacity: 0.01 !important;
+    pointer-events: auto !important;
+    cursor: text;
+}
+
+.code-input-overlay:focus {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+/* =============== СТИЛИ ДЛЯ ОШИБОК =============== */
+
+/* Ошибки - общие стили */
+.error-char {
+    position: relative !important;
+    color: #ffffff !important;
+    font-weight: 600;
+    background: transparent !important;
     animation: gentle-pulse 3s ease-in-out infinite;
     text-align: left;
     white-space: pre;
-    pointer-events: auto;
+    pointer-events: none;
+    display: inline-block;
+    padding: 0 1px;
+    margin: 0;
+    border-radius: 2px;
+    z-index: 5;
     height: 1.6em;
     line-height: 1.6em;
-    border-radius: 2px;
 }
 
 .error-char.pair {
@@ -257,21 +348,21 @@
 .error-char:not(.pair)::after {
     content: '';
     position: absolute;
-    bottom: -1px;
+    bottom: 2px;
     left: 0;
     right: 0;
     height: 3px;
     background: url("data:image/svg+xml,%3Csvg width='12' height='3' viewBox='0 0 12 3' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0,1.5 Q3,0 6,1.5 T12,1.5' stroke='%23ef4444' fill='none' stroke-width='2'/%3E%3C/svg%3E") repeat-x;
     background-size: 12px 3px;
     animation: wave-move 0.6s linear infinite;
-    border-radius: 1px;
+    z-index: 6;
 }
 
 /* Усиленное подчеркивание для парных символов */
 .error-char.pair::after {
     content: '';
     position: absolute;
-    bottom: -2px;
+    bottom: 1px;
     left: 0;
     right: 0;
     height: 4px;
@@ -282,35 +373,13 @@
 }
 
 /* Для длинных ошибок (более 1 символа) */
-.error-char[style*="width: 16.8px"]::after,
-.error-char[style*="width: 25.2px"]::after,
-.error-char[style*="width: 33.6px"]::after {
+.error-char.multi-char::after {
     background: url("data:image/svg+xml,%3Csvg width='20' height='4' viewBox='0 0 20 4' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0,2 Q5,0 10,2 T20,2' stroke='%23ef4444' fill='none' stroke-width='2'/%3E%3C/svg%3E") repeat-x;
     background-size: 20px 4px;
     animation: wave-move 1s linear infinite;
+    height: 4px;
+    bottom: 1px;
 }
-
-.error-char::after {
-    content: '';
-    position: absolute;
-    bottom: -1px;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: url("data:image/svg+xml,%3Csvg width='12' height='3' viewBox='0 0 12 3' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0,1.5 Q3,0 6,1.5 T12,1.5' stroke='%23ef4444' fill='none' stroke-width='2'/%3E%3C/svg%3E") repeat-x;
-    background-size: 12px 3px;
-    animation: wave-move 0.6s linear infinite;
-    border-radius: 1px;
-}
-
-
-.error-char.multi-char::after {
-     background: url("data:image/svg+xml,%3Csvg width='20' height='4' viewBox='0 0 20 4' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0,2 Q5,0 10,2 T20,2' stroke='%23ef4444' fill='none' stroke-width='2'/%3E%3C/svg%3E") repeat-x;
-     background-size: 20px 4px;
-     animation: wave-move 1s linear infinite;
-     height: 4px;
-     bottom: -2px;
- }
 
 /* Специальный стиль для ошибок в конце строки */
 .error-char.end-of-line::after {
@@ -318,27 +387,27 @@
     background-size: 8px 4px;
     animation: wave-move 0.4s linear infinite;
     height: 4px;
-    bottom: -2px;
+    bottom: 1px;
 }
 
-@keyframes wave-move {
-    0% {
-        background-position: 0 0;
-    }
-    100% {
-        background-position: 20px 0;
-    }
+/* Типы ошибок - разные цвета */
+.error-char.special-comment::after {
+    background: url("data:image/svg+xml,%3Csvg width='12' height='3' viewBox='0 0 12 3' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0,1.5 Q3,0 6,1.5 T12,1.5' stroke='%23eab308' fill='none' stroke-width='2'/%3E%3C/svg%3E") repeat-x;
 }
 
-@keyframes gentle-pulse {
-    0%, 100% {
-        opacity: 1;
-        transform: translateY(0);
-    }
-    50% {
-        opacity: 0.9;
-        transform: translateY(-1px);
-    }
+.error-char.structure::after {
+    background: url("data:image/svg+xml,%3Csvg width='12' height='3' viewBox='0 0 12 3' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0,1.5 Q3,0 6,1.5 T12,1.5' stroke='%233b82f6' fill='none' stroke-width='2'/%3E%3C/svg%3E") repeat-x;
+}
+
+.error-char.curly::after {
+    background: url("data:image/svg+xml,%3Csvg width='12' height='3' viewBox='0 0 12 3' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0,1.5 Q3,0 6,1.5 T12,1.5' stroke='%238b5cf6' fill='none' stroke-width='2'/%3E%3C/svg%3E") repeat-x;
+}
+
+.error-char.square::after {
+    background: url("data:image/svg+xml,%3Csvg width='12' height='3' viewBox='0 0 12 3' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0,1.5 Q3,0 6,1.5 T12,1.5' stroke='%23ef4444' fill='none' stroke-width='2'/%3E%3C/svg%3E") repeat-x;
+}
+.error-char.parenthesis::after {
+    background: url("data:image/svg+xml,%3Csvg width='12' height='3' viewBox='0 0 12 3' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0,1.5 Q3,0 6,1.5 T12,1.5' stroke='%23f97316' fill='none' stroke-width='2'/%3E%3C/svg%3E") repeat-x;
 }
 
 /* Подсказки при наведении */
@@ -366,6 +435,8 @@
     line-height: 1.4;
 }
 
+/* =============== ОБЩИЕ СТИЛИ =============== */
+
 /* Синхронизация высоты строк */
 .code-area > * {
     line-height: 1.6em;
@@ -373,46 +444,214 @@
     font-family: 'JetBrains Mono', 'Fira Code', monospace;
 }
 
+.code-area {
+    display: flex;
+    position: relative;
+    flex: 1;
+    font-family: 'JetBrains Mono', 'Fira Code', 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+    font-size: 14px;
+    line-height: 1.6;
+    background: var(--code-bg);
+    overflow: hidden !important; /* Отключаем общую прокрутку */
+    min-height: 600px;
+    height: 100%;
+}
+
 /* Стили для скроллбара */
-.code-area::-webkit-scrollbar {
+.code-area::-webkit-scrollbar,
+.editor-content-wrapper::-webkit-scrollbar,
+.code-input-overlay::-webkit-scrollbar {
     width: 8px;
     height: 8px;
 }
 
-.code-area::-webkit-scrollbar-track {
+.code-area::-webkit-scrollbar-track,
+.editor-content-wrapper::-webkit-scrollbar-track,
+.code-input-overlay::-webkit-scrollbar-track {
     background: var(--line-number-bg);
 }
 
-.code-area::-webkit-scrollbar-thumb {
+.code-area::-webkit-scrollbar-thumb,
+.editor-content-wrapper::-webkit-scrollbar-thumb,
+.code-input-overlay::-webkit-scrollbar-thumb {
     background: var(--primary-color);
     border-radius: 4px;
 }
 
-.code-area::-webkit-scrollbar-thumb:hover {
+.code-area::-webkit-scrollbar-thumb:hover,
+.editor-content-wrapper::-webkit-scrollbar-thumb:hover,
+.code-input-overlay::-webkit-scrollbar-thumb:hover {
     background: var(--primary-gradient);
+}
+
+.cursor-indicator {
+    position: absolute;
+    width: 2px;
+    height: 1.6em;
+    background-color: #ffffff;
+    z-index: 15;
+    pointer-events: none;
+    display: none;
+    animation: cursor-blink 1s infinite;
+    box-shadow: 0 0 3px rgba(255, 255, 255, 0.8);
+}
+
+@keyframes cursor-blink {
+    0%, 50% {
+        opacity: 1;
+    }
+    51%, 100% {
+        opacity: 0;
+    }
+}
+
+/* Анимации */
+@keyframes wave-move {
+    0% {
+        background-position: 0 0;
+    }
+    100% {
+        background-position: 20px 0;
+    }
+}
+
+@keyframes gentle-pulse {
+    0%, 100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    50% {
+        opacity: 0.9;
+        transform: translateY(-1px);
+    }
+}
+
+/* Подсветка текущей строки в номерах строк */
+.line-number.current-line {
+    color: #ffffff;
+    background: rgba(99, 102, 241, 0.3);
+    font-weight: bold;
+}
+
+/* Улучшенное отображение для фокуса */
+.editor-wrapper:focus-within .cursor-indicator {
+    animation: cursor-blink 1s infinite;
+}
+
+/* При наведении на редактор показываем, что можно редактировать */
+.editor-content-wrapper:hover {
+    cursor: text;
+}
+
+/* Для случаев, когда ошибки очень близко друг к другу */
+.error-char:hover {
+    z-index: 20;
+}
+
+/* Совместимость с темной темой */
+@media (prefers-color-scheme: dark) {
+    .error-char::after {
+        opacity: 0.9;
+    }
+
+    .error-char:hover::before {
+        background: rgba(0, 0, 0, 0.95);
+        border-color: rgba(239, 68, 68, 0.5);
+    }
+}
+
+/* Сохраняем отступы для пустых строк */
+.code-line:empty::after {
+    content: ' ';
+    display: inline-block;
+}
+
+/* Фикс для правильного отображения табуляции */
+.char-normal, .error-char {
+    tab-size: 4;
+    -moz-tab-size: 4;
+    -o-tab-size: 4;
+}
+
+/* Оптимизация производительности */
+.error-highlighter {
+    will-change: transform;
+    transform: translateZ(0);
+}
+
+.error-char::after {
+    will-change: background-position;
+}
+
+/* Для лучшего отображения пробелов */
+.char-normal:empty::before,
+.error-char:empty::before {
+    content: '\00A0';
+}
+
+/* Совместимость с Firefox */
+@-moz-document url-prefix() {
+    .line-numbers {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+    }
+
+    .code-input-overlay {
+        scrollbar-width: thin;
+        scrollbar-color: var(--primary-color) var(--line-number-bg);
+        opacity: 0.01;
+    }
 }
 
 /* Responsive Design for Editor Header */
 @media (max-width: 768px) {
-    .editor-header {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 16px;
+    .line-numbers {
+        min-width: 60px;
+        padding: 15px 8px 15px 16px;
     }
 
-    .editor-header h3 {
-        justify-content: center;
-        text-align: center;
+    .editor-content-wrapper {
+        padding: 15px !important;
     }
 
-    .editor-controls {
-        justify-content: center;
+    .code-input-overlay {
+        top: 15px !important;
+        left: 15px !important;
+        width: calc(100% - 30px) !important;
+        height: calc(100% - 30px) !important;
     }
 
-    .btn-example {
-        flex: 1;
-        justify-content: center;
-        min-width: 200px;
+    .text-container {
+        top: 15px;
+        left: 15px;
+        right: 15px;
+        bottom: 15px;
+    }
+}
+
+@media (max-width: 480px) {
+    .line-numbers {
+        min-width: 50px;
+        padding: 12px 6px 12px 12px;
+        font-size: 12px;
+    }
+
+    .editor-content-wrapper {
+        padding: 12px !important;
+    }
+
+    .code-input-overlay {
+        top: 12px !important;
+        left: 12px !important;
+        width: calc(100% - 24px) !important;
+        height: calc(100% - 24px) !important;
+    }
+
+    .text-container {
+        top: 12px;
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
     }
 }
 
@@ -432,27 +671,50 @@
         padding: 20px 8px 20px 16px;
     }
 
-    .error-overlay {
-        left: 60px;
-        padding: 20px 16px;
+    .error-char {
+        font-size: 13px;
     }
 
+    .editor-content-wrapper {
+        padding: 12px;
+    }
+
+    .code-input-overlay {
+        top: 12px !important;
+        left: 12px !important;
+        width: calc(100% - 24px) !important;
+        height: calc(100% - 24px) !important;
+    }
+
+    /* Адаптация ширины символов для очень маленьких экранов */
+    .char-normal,
     .error-char {
+        min-width: 7.2px;
         font-size: 13px;
     }
 }
 
-/* Убедимся, что ошибки не перекрываются */
-.error-line {
-    height: 1.6em;
-    line-height: 1.6em;
-    white-space: pre;
-    min-height: 1.6em;
-    display: block;
-    position: relative;
+/* Для правильного отображения табуляции и пробелов */
+.char-normal[data-char="\t"],
+.error-char[data-char="\t"] {
+    width: 33.6px;
+    background: rgba(255, 255, 255, 0.05);
 }
 
-/* Для случаев, когда ошибки очень близко друг к другу */
-.error-char:hover {
-    z-index: 20;
+.char-normal[data-char=" "],
+.error-char[data-char=" "] {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.editor-content-wrapper,
+.editor-content-wrapper * {
+    color: var(--code-text) !important;
+}
+
+/* Когда редактор в фокусе */
+.editor-content-wrapper:focus-within .cursor-indicator {
+    display: block;
+}
+.editor-content-wrapper:hover {
+    cursor: text;
 }

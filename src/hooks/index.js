@@ -1,2 +1,2 @@
-export { useAutoComplete } from './useAutoComplete.js';
-export { useSearch } from './useSearch.js';
+export { useAutoComplete } from './editor/useAutoComplete.js';
+export { useSearch } from './editor/useSearch.js';

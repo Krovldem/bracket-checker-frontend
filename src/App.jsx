@@ -1,5 +1,5 @@
 import React, {useState, useEffect, useRef} from 'react';
-import CodeEditor from './components/CodeEditor';
+import CodeEditor from './components/CodeEditor/core/index.js';
 import ControlPanel from './components/ControlPanel';
 import ResultPanel from './components/ResultPanel';
 import {bracketAPI} from './services/api';
